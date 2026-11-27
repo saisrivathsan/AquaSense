@@ -1,0 +1,138 @@
+================================================================================
+AQUASENSE — COMPLETE TECHNICAL STACK & ARCHITECTURE SPECIFICATION
+================================================================================
+Project Name    : AquaSense (Smart India Hackathon SIH1291)
+Category        : Urban Waterlogging, Flood Forecasting & Municipal Disaster Triage
+Stack Licensing : 100% Free, Zero-Billing, Open-Source Architecture
+Generated On    : 2026-08-28
+
+================================================================================
+1. EXECUTIVE ARCHITECTURAL SUMMARY
+================================================================================
+AquaSense is an end-to-end crowdsourced water intelligence and predictive flood
+triage platform for urban India. It replaces all expensive, proprietary mapping
+and weather APIs (Google Maps Platform, CartoDB paid tiers, OpenWeatherMap) with
+a 100% free, open-source stack that requires zero API keys and zero credit card
+billing.
+
+It integrates:
+- Hyper-local crowdsourced reporting with hardware satellite GPS coordinate locking.
+- Topography flood forecasting using Open-Meteo's 90-meter Digital Elevation Model (DEM).
+- 2-Portal Role-Based Access Control (Public Citizen vs Aadhaar-Verified City Official).
+- 1-Click municipal triage for validating claims, dispatching relief, and dismissing spam.
+- Dynamic flood-bypass safe evacuation routing using OSRM + embedded Google Maps.
+
+================================================================================
+2. DETAILED TECH STACK BREAKDOWN
+================================================================================
+
+--------------------------------------------------------------------------------
+A. FRONTEND & USER INTERFACE
+--------------------------------------------------------------------------------
+- Framework          : Next.js 14 (App Router Architecture, v14.2.5)
+- Language           : TypeScript 5.x (Strict type safety across all schemas)
+- UI Library         : React 18.3.1 (Component-based reactive state management)
+- Styling & Theme    : Tailwind CSS 3.4.1 (Dark Editorial Theme with Glassmorphic Overlays)
+- Motion & Animation : Framer Motion 11.x (Hardware-accelerated drawers, modals & transitions)
+- Icons & Badges     : Lucide React 0.378.x (High-definition vector UI icons)
+- Notifications      : Sonner 1.4.x (Real-time toast alert feedback system)
+- Data Visualization : Recharts 2.12.x (Interactive 24h precipitation & triage charts)
+- Form Handling      : React Hook Form 7.x + Zod 3.x (Schema validation & auto-fill)
+
+--------------------------------------------------------------------------------
+B. 100% FREE GEOSPATIAL & MAPPING ENGINE
+--------------------------------------------------------------------------------
+- Map Canvas Engine  : Leaflet v1.9.4 via React-Leaflet
+                       (Custom HTML/SVG pulsing radar markers, heat circles & polylines)
+- Map Tile Servers   : 1. Esri ArcGIS Dark Gray Base (server.arcgisonline.com)
+                       2. OpenStreetMap Standard CDN (tile.openstreetmap.org)
+                       3. Esri World Imagery Satellite HD
+- Reverse Geocoding  : OpenStreetMap Nominatim API (lat/lng <-> street address & ward)
+- Evacuation Router  : OSRM (Open Source Routing Machine) Engine
+                       (Computes road graphs avoiding flooded barriers + embedded Google Maps)
+
+--------------------------------------------------------------------------------
+C. BACKEND & MICROSERVICES ARCHITECTURE
+--------------------------------------------------------------------------------
+- Microservice API   : FastAPI (Python 3.11 asynchronous REST backend)
+- ASGI Web Server    : Uvicorn running on http://0.0.0.0:8000
+- Data Serialization : Pydantic V2 (Automatic OpenAPI Swagger / ReDoc generation at /api/docs)
+- Edge Route Handlers: Next.js Node.js Serverless API endpoints with dynamic no-store caching
+- Inter-Process Comm : JSON REST over HTTP + Multipart/form-data for image uploads
+
+--------------------------------------------------------------------------------
+D. HYDRO-METEOROLOGICAL & TOPOGRAPHY INTELLIGENCE
+--------------------------------------------------------------------------------
+- Elevation Model    : Open-Meteo 90-meter Worldwide Digital Elevation Model (DEM)
+                       (Compares cluster ground elevation against surrounding ridges)
+- Live Doppler Rain  : Open-Meteo High-Resolution Precipitation API (mm/hr rain rate)
+- Weather Metrics    : Temperature, Apparent Feels-Like, Humidity %, Wind Speed/Dir
+- Barometric Tracker : Surface Pressure in hPa (Tracks monsoon depressions & storm surges)
+- Flood Risk Index   : Real-time classification (Extreme / High / Moderate / Low)
+
+--------------------------------------------------------------------------------
+E. SECURITY & ROLE-BASED ACCESS CONTROL (RBAC)
+--------------------------------------------------------------------------------
+- Public Citizen     : Default access. Can explore live map, inspect hazard photos,
+                       track topography predictions, and submit ground reports.
+                       All administrative status toggles and /admin access are strictly LOCKED.
+- City Official      : Unlocked via 12-digit Aadhaar registry verification.
+                       Full access to /admin Municipal Triage Queue to validate claims,
+                       dispatch response teams, mark issues fixed, or dismiss fake reports.
+- Authorized Test ID : 1234-5678-9012 (Shri Rajesh Sharma, Chief Disaster Management Officer)
+
+================================================================================
+3. COMPLETE REST API ENDPOINT DIRECTORY
+================================================================================
+
+1. GET  /api/reports
+   - Fetches all verified crowdsourced water hazards across India.
+   - Cache-Control: no-store, no-cache.
+
+2. POST /api/reports
+   - Submits a new citizen or official report with GPS, category, severity, and photo.
+   - Supports both application/json and multipart/form-data.
+
+3. PATCH /api/reports/[id]/status
+   - Updates municipal triage status (pending, validated, in_progress, resolved, rejected).
+   - Restricted to authenticated City Officials.
+
+4. POST /api/reports/[id]/upvote
+   - Upvotes a hazard to increase civic community trust score (+10 points).
+
+5. GET  /api/predictions
+   - Calculates predictive flood zones by combining Open-Meteo 90m DEM elevation with rain rates.
+
+6. GET  /api/weather?lat={lat}&lng={lng}&city={city}
+   - Fetches live rain rate, 24h accumulated rain, 90m DEM elevation, pressure, and 24h hourly forecast.
+
+7. GET  /api/geocode?lat={lat}&lng={lng}
+   - Reverse geocodes hardware GPS coordinates to street addresses and ward numbers via Nominatim.
+
+8. POST /api/emergency-route
+   - Computes safe flood-bypass evacuation path via OSRM and generates embedded Google Maps directions.
+
+================================================================================
+4. PRODUCTION HIGH-CONCURRENCY SCALING BLUEPRINT (10,000+ USERS)
+================================================================================
+- Read/Write Separation : 95% of disaster traffic is READS, 5% is WRITES.
+- Vector Tile Caching   : Pre-generated Mapbox vector tiles (.mvt/.pbf) cached at Cloudflare CDN.
+- In-Memory Geospatial  : Redis Cluster running GEOSEARCH queries (< 1ms latency).
+- Database Pooler       : PgBouncer multiplexing 10,000 client sockets onto 50-100 PostgreSQL DB connections.
+- Spatial Indexing      : PostGIS GIST indexes on coordinates for O(log N) bounding box lookups.
+- Async Write Buffer    : Apache Kafka / RabbitMQ queuing spikes of report submissions for background worker pools.
+- Real-Time Fan-Out     : Redis Pub/Sub + WebSockets broadcasting critical alerts in < 50ms.
+
+================================================================================
+5. LOCAL PORTS & SERVICE RUNTIME
+================================================================================
+- Frontend Web App      : http://localhost:3000
+- Live Map Dashboard    : http://localhost:3000/dashboard
+- Incident Report Page  : http://localhost:3000/report
+- 2-Portal Login Gateway: http://localhost:3000/login
+- Municipal Admin Portal: http://localhost:3000/admin
+- FastAPI Backend Docs  : http://localhost:8000/api/docs
+
+================================================================================
+END OF TECHNICAL SPECIFICATION
+================================================================================
